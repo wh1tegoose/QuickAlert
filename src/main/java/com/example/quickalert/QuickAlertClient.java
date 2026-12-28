@@ -21,7 +21,16 @@ public class QuickAlertClient implements ClientModInitializer {
     public void onInitializeClient() {
         MuteConfig config = MuteConfig.load();
         List<String> roots = List.of(
-                // Добавь сюда свои слова/корни для правила 2.2, например: "мат1", "мат2"
+                // Русский / украинский базовый набор (корни и частые формы)
+                "хуй", "хуя", "хуе", "хуё", "хуи", "наху", "поху", "оху", "аху",
+                "пизд", "пизж", "пздц", "пзд",
+                "ебат", "ебал", "ебан", "ебл", "ебу", "ебн", "ёб", "епт", "ёпт", "заеб", "отъеб", "выеб", "уеб", "долбоеб", "долбоёб",
+                "блят", "бляд", "бля ", "бл@", "сука", "сучк", "сучар",
+                "мудак", "мудил", "гандон", "гондон", "пидор", "пидар", "педик", "шлюх", "шмар", "курв", "сцук", "ублюд", "мраз",
+                // Завуал / транслит
+                "huy", "hui", "xyu", "xyi", "pizd", "ebat", "ebal", "eban", "blyat", "blyad", "suka", "cyka", "pidor", "pidar", "gandon",
+                // Английский базовый набор
+                "fuck", "fck", "fuk", "shit", "bitch", "bastard", "asshole", "dick", "cock", "pussy", "cunt", "whore", "slut", "nigg", "faggot"
         );
         matcher = new AlertRuleMatcher(config, roots);
 
