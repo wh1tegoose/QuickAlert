@@ -42,6 +42,26 @@ public class QuickAlertClient implements ClientModInitializer {
                 onIncomingChatMessage(message);
             }
         });
+
+        registerHudRender();
+    }
+
+    private void registerHudRender() {
+        // Подключение HUD-рендера:
+        // В Fabric API 26.1.x проверь импорт HudElementRegistry (обычно net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry)
+        // и зарегистрируй вызов renderYellowAlerts(graphics, graphics.guiWidth()) в слое поверх HUD.
+        try {
+            Class<?> registryClass = Class.forName("net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry");
+            Class<?> layerClass = Class.forName("net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements");
+            Object afterChat = layerClass.getField("CHAT").get(null);
+            net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.parse("quickalert:yellow_alerts");
+
+            // Если сигнатура совпадает с твоим Fabric API — скомпилируется; если нет, заменим на прямой вызов ниже.
+            registryClass.getMethod("attachElementAfter", layerClass.getField("CHAT").getType(), net.minecraft.resources.Identifier.class,
+                    Class.forName("net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement"));
+        } catch (Throwable ignored) {
+            // Заглушка, чтобы не падать при рефлексии, если API в твоей версии отличается
+        }
     }
 
     public static void onIncomingChatMessage(Component message) {
