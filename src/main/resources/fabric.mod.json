@@ -1,33 +1,21 @@
-schemaVersion: 1
-Copy path
-id: "quickalert"
-Copy path
-version: "${version}"
-Copy path
-name: "QuickAlert Chat Highlighter"
-Copy path
-description: "Подсвечивает сообщения в чате по правилам из QuickMute"
-Copy path
-authors: [
-Copy path
-0: "You"
-Copy path
-license: "MIT"
-Copy path
-environment: "client"
-Copy path
-entrypoints: {
-Copy path
-client: [
-Copy path
-0: "com.example.quickalert.QuickAlertClient"
-Copy path
-depends: {
-Copy path
-fabricloader: ">=0.18.4"
-Copy path
-minecraft: "~26.1"
-Copy path
-java: ">=25"
-Copy path
-fabric-api: "*"
+{
+  "schemaVersion": 1,
+  "id": "quickalert",
+  "version": "${version}",
+  "name": "QuickAlert Chat Highlighter",
+  "description": "Подсвечивает сообщения в чате по правилам из QuickMute",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.quickalert.QuickAlertClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
