@@ -1,0 +1,74 @@
+package com.example.quickalert;
+
+import com.example.quickmute.MuteConfig;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+
+public class QuickAlertClient implements ClientModInitializer {
+    private record AlertEntry(String text, String badge, long expiresAtMs) {}
+
+    private static final Deque<AlertEntry> ACTIVE_ALERTS = new ArrayDeque<>();
+    private static AlertRuleMatcher matcher;
+
+    @Override
+    public void onInitializeClient() {
+        MuteConfig config = MuteConfig.load();
+        List<String> roots = List.of(
+                // Добавь сюда свои слова/корни для правила 2.2, например: "мат1", "мат2"
+        );
+        matcher = new AlertRuleMatcher(config, roots);
+
+        ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
+                onIncomingChatMessage(message)
+        );
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!overlay) {
+                onIncomingChatMessage(message);
+            }
+        });
+    }
+
+    public static void onIncomingChatMessage(Component message) {
+        if (matcher == null || message == null) return;
+        String raw = message.getString();
+        AlertRuleMatcher.MatchResult hit = matcher.match(raw);
+        if (hit != null) {
+            long now = System.currentTimeMillis();
+            ACTIVE_ALERTS.addFirst(new AlertEntry(
+                    raw,
+                    "[" + hit.ruleNumber() + "] " + hit.reason(),
+                    now + 8_000L
+            ));
+            while (ACTIVE_ALERTS.size() > 4) {
+                ACTIVE_ALERTS.removeLast();
+            }
+        }
+    }
+
+    public static void renderYellowAlerts(GuiGraphicsExtractor graphics, int screenWidth) {
+        Minecraft mc = Minecraft.getInstance();
+        long now = System.currentTimeMillis();
+        ACTIVE_ALERTS.removeIf(e -> e.expiresAtMs() < now);
+        if (ACTIVE_ALERTS.isEmpty()) return;
+
+        int x = 10;
+        int y = 20;
+        int boxWidth = Math.min(360, screenWidth - 20);
+
+        for (AlertEntry entry : ACTIVE_ALERTS) {
+            int boxHeight = 28;
+            graphics.fill(x, y, x + boxWidth, y + boxHeight, 0xCC2A2408);
+            graphics.outline(x, y, boxWidth, boxHeight, 0xFFFFD54F);
+            graphics.text(mc.font, "§e" + entry.badge(), x + 6, y + 4, 0xFFFFEE58, false);
+            graphics.text(mc.font, entry.text(), x + 6, y + 15, 0xFFFFFFFF, false);
+            y += boxHeight + 4;
+        }
+    }
+}
